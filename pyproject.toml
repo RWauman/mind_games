@@ -8,4 +8,5 @@ dependencies = [
     "ipykernel>=7.1.0",
     "matplotlib>=3.10.8",
     "pygame>=2.6.1",
+    "pyinstaller>=6.18.0",
 ]

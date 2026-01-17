@@ -2,22 +2,33 @@ import random
 import tkinter as tk
 from tkinter import messagebox
 import os
+import sys
 import pygame
 import csv
 from datetime import datetime
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 
+# Get the correct base path (works for both script and frozen exe)
+if getattr(sys, 'frozen', False):
+    BASE_DIR = sys._MEIPASS
+    DATA_DIR = os.path.dirname(sys.executable)
+else:
+    BASE_DIR = os.path.dirname(__file__)
+    DATA_DIR = BASE_DIR
+
 # Initialize pygame mixer
 pygame.mixer.init()
 
-# Load sounds
-SOUNDS_DIR = os.path.join(os.path.dirname(__file__), 'sounds')
+# Load sounds from bundle
+SOUNDS_DIR = os.path.join(BASE_DIR, 'sounds')
 CORRECT_SOUND = os.path.join(SOUNDS_DIR, 'correct.mp3')
 WRONG_SOUND = os.path.join(SOUNDS_DIR, 'wrong.mp3')
 PERFECT_SOUND = os.path.join(SOUNDS_DIR, 'perfect.mp3')
 FAIL_SOUND = os.path.join(SOUNDS_DIR, 'fail.mp3')
-GAME_LOG_FILE = os.path.join(os.path.dirname(__file__), 'game_history.csv')
+
+# Game log goes next to the executable (writable location)
+GAME_LOG_FILE = os.path.join(DATA_DIR, 'game_history.csv')
 
 ARROWS = {
     'Noir':{
