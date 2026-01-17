@@ -493,7 +493,6 @@ source = { virtual = "." }
 dependencies = [
     { name = "ipykernel" },
     { name = "matplotlib" },
-    { name = "numpy" },
     { name = "pygame" },
 ]
 
@@ -501,7 +500,6 @@ dependencies = [
 requires-dist = [
     { name = "ipykernel", specifier = ">=7.1.0" },
     { name = "matplotlib", specifier = ">=3.10.8" },
-    { name = "numpy", specifier = ">=2.4.1" },
     { name = "pygame", specifier = ">=2.6.1" },
 ]
 

@@ -1,12 +1,11 @@
 [project]
 name = "mind-games"
 version = "0.1.0"
-description = "Add your description here"
+description = "Un jeu d'entraînement cognitif conçu pour vous préparer aux tests d'entrée de l'armée belge. Een cognitieve trainingsgame ontworpen om je voor te bereiden op de toelatingtests van het Belgische leger."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "ipykernel>=7.1.0",
     "matplotlib>=3.10.8",
-    "numpy>=2.4.1",
     "pygame>=2.6.1",
 ]
