@@ -10,3 +10,6 @@ wheels/
 .venv
 game_history.csv
 /dist
+MindGames.pkg
+*.pkg
+.DS_Store

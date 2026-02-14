@@ -1,13 +1,18 @@
 import random
 import tkinter as tk
 from tkinter import messagebox
+from tkinter import ttk
 import os
 import sys
+import platform
 import pygame
 import csv
 from datetime import datetime
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
+
+# Detect if running on macOS
+IS_MACOS = platform.system() == 'Darwin'
 
 # Get the correct base path (works for both script and frozen exe)
 if getattr(sys, 'frozen', False):
@@ -32,10 +37,10 @@ GAME_LOG_FILE = os.path.join(DATA_DIR, 'game_history.csv')
 
 ARROWS = {
     'Noir':{
-        'Gauche Haut': 'U001F884',
-        'Droite Haut': 'U001F885',
-        'Droite Bas': 'U001F886',
-        'Gauche Bas': 'U001F887',
+        'Gauche Haut': 'U002B09',  # ⬉ North West Black Arrow
+        'Droite Haut': 'U002B08',  # ⬈ North East Black Arrow
+        'Droite Bas': 'U002B0A',   # ⬊ South East Black Arrow
+        'Gauche Bas': 'U002B0B',   # ⬋ South West Black Arrow
     }
     , 'Blanc': {
         'Gauche Haut': 'U002B01',
@@ -49,11 +54,7 @@ def generate_arrows_combo() -> tuple:
     colors = tuple(ARROWS.keys())
     directions = tuple(ARROWS['Noir'].keys())
 
-    selected_color = random.choice(colors)
-    if selected_color == 'Noir':
-        selected_color = ('Noir', 'Blanc')
-    else:
-        selected_color = ('Blanc', 'Noir')
+    selected_color = (random.choice(colors), random.choice(colors))
 
     selected_direction = (random.choice(directions), random.choice(directions))
 
@@ -110,6 +111,44 @@ def generate_a_game():
     return right_choice, choices
 
 
+def create_button(parent, text, font, width, height, command, bg, fg, activebackground):
+    """Create a button that works properly on macOS with colors."""
+    if IS_MACOS:
+        # On macOS, use highlightbackground for button color
+        btn = tk.Button(
+            parent,
+            text=text,
+            font=font,
+            width=width,
+            height=height,
+            command=command,
+            highlightbackground=bg,
+            fg=fg,
+            activeforeground=fg
+        )
+    else:
+        btn = tk.Button(
+            parent,
+            text=text,
+            font=font,
+            width=width,
+            height=height,
+            command=command,
+            bg=bg,
+            fg=fg,
+            activebackground=activebackground
+        )
+    return btn
+
+
+def set_button_color(btn, color):
+    """Set button background color - works on both macOS and other platforms."""
+    if IS_MACOS:
+        btn.config(highlightbackground=color)
+    else:
+        btn.config(bg=color)
+
+
 class GameGUI:
     def __init__(self):
         self.root = tk.Tk()
@@ -147,7 +186,7 @@ class GameGUI:
         self.time_entry.pack(pady=10)
         self.time_entry.insert(0, "60")
         
-        self.start_btn = tk.Button(
+        self.start_btn = create_button(
             self.setup_frame,
             text="Start Game",
             font=("Arial", 16, "bold"),
@@ -161,11 +200,12 @@ class GameGUI:
         self.start_btn.pack(pady=20)
         
         # Sound toggle button
-        self.sound_btn = tk.Button(
+        self.sound_btn = create_button(
             self.setup_frame,
             text="🔊 Sound: ON",
             font=("Arial", 12),
             width=15,
+            height=1,
             command=self.toggle_sound,
             bg='#666666',
             fg='white',
@@ -174,11 +214,12 @@ class GameGUI:
         self.sound_btn.pack(pady=10)
         
         # History plot button
-        self.history_btn = tk.Button(
+        self.history_btn = create_button(
             self.setup_frame,
             text="📊 View History",
             font=("Arial", 12),
             width=15,
+            height=1,
             command=self.show_history_plot,
             bg='#666666',
             fg='white',
@@ -225,7 +266,7 @@ class GameGUI:
         self.buttons_frame.pack(pady=20)
         
         # Reveal button
-        self.reveal_btn = tk.Button(
+        self.reveal_btn = create_button(
             self.buttons_frame,
             text="Show Arrows",
             font=("Arial", 16, "bold"),
@@ -239,7 +280,7 @@ class GameGUI:
         self.reveal_btn.grid(row=0, column=0, columnspan=3, pady=20)
         
         # Next button (shown after wrong answer)
-        self.next_btn = tk.Button(
+        self.next_btn = create_button(
             self.buttons_frame,
             text="Next",
             font=("Arial", 16, "bold"),
@@ -257,10 +298,10 @@ class GameGUI:
         for i in range(6):
             row = (i // 3) + 1
             col = i % 3
-            btn = tk.Button(
+            btn = create_button(
                 self.buttons_frame,
                 text="",
-                font=("Segoe UI Symbol", 32),
+                font=("Arial Unicode MS", 32),
                 width=4,
                 height=2,
                 command=lambda idx=i: self.check_answer(idx),
@@ -285,7 +326,7 @@ class GameGUI:
         )
         self.final_score_label.pack()
         
-        self.restart_btn = tk.Button(
+        self.restart_btn = create_button(
             self.end_frame,
             text="Play Again",
             font=("Arial", 16, "bold"),
@@ -402,7 +443,8 @@ class GameGUI:
         self.reveal_btn.grid()
         self.next_btn.grid_remove()
         for i, (text, arrow) in enumerate(self.choices):
-            self.buttons[i].config(text=arrow, bg='white')
+            self.buttons[i].config(text=arrow)
+            set_button_color(self.buttons[i], 'white')
             self.buttons[i].grid_remove()
     
     def reveal_arrows(self):
@@ -424,13 +466,13 @@ class GameGUI:
         if idx == self.right_choice:
             self.score += 1
             self.score_label.config(text=f"Score: {self.score}")
-            self.buttons[idx].config(bg='#00aa00')
+            set_button_color(self.buttons[idx], '#00aa00')
             self.play_correct_sound()
             self.root.after(500, self.new_game)
         else:
             self.wrong += 1
-            self.buttons[idx].config(bg='#aa0000')
-            self.buttons[self.right_choice].config(bg='#00aa00')
+            set_button_color(self.buttons[idx], '#aa0000')
+            set_button_color(self.buttons[self.right_choice], '#00aa00')
             # Show the correct text again so user understands their error
             right_text = self.choices[self.right_choice][0]
             self.question_label.config(text=right_text)
